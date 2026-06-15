@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="머니뉴스" />
+  <meta name="description" content="매일 한국·미국 핵심 뉴스 — 경제, 시장, 정치, 사설" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>머니뉴스</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface2: #1e1e1e;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --text: #f0f0f0;
+      --text2: #888;
+      --text3: #555;
+      --accent: #d4f53c;
+      --accent-dim: rgba(212,245,60,0.12);
+      --red: #ff5c5c;
+      --blue: #4da6ff;
+      --amber: #ffb347;
+      --purple: #b48aff;
+      --teal: #4dd9ac;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { background: var(--bg); }
+    body {
+      font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-top: calc(var(--safe-top) + 0px);
+      padding-bottom: calc(var(--safe-bottom) + 80px);
+      overscroll-behavior: none;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,10,10,0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 0.5px solid var(--border);
+      padding: calc(var(--safe-top) + 14px) 18px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .logo-text { font-size: 17px; font-weight: 700; letter-spacing: -0.4px; color: var(--text); }
+    .logo-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+    .refresh-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--surface2); border: 0.5px solid var(--border);
+      color: var(--text2); font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .refresh-btn:active { background: var(--surface); }
+    .refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Country tabs */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      padding: 14px 18px 0;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 0;
+      border-radius: 10px;
+      border: 0.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text2);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Section */
+    .section { padding: 20px 18px 0; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .section-icon { font-size: 14px; }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text3);
+    }
+    .section-line { flex: 1; height: 0.5px; background: var(--border); }
+
+    /* News card */
+    .card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .card:active { border-color: var(--border2); }
+    .card-main {
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-row1 { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-title { font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--text); flex: 1; }
+    .hot-badge {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    .badge-hot { background: rgba(255,92,92,0.15); color: var(--red); }
+    .badge-watch { background: rgba(255,179,71,0.12); color: var(--amber); }
+    .card-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text3); }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text3); }
+    .cat-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Expand area */
+    .card-expand {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .card-expand.open { max-height: 300px; }
+    .card-expand-inner {
+      padding: 0 16px 14px;
+      border-top: 0.5px solid var(--border);
+      margin-top: 0;
+    }
+    .expand-summary {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text2);
+      padding-top: 12px;
+    }
+    .expand-impact {
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: var(--accent-dim);
+      border-radius: 8px;
+      border-left: 2px solid var(--accent);
+      font-size: 12px;
+      color: var(--accent);
+      line-height: 1.5;
+    }
+    .expand-impact-label { font-weight: 700; margin-bottom: 2px; font-size: 10px; letter-spacing: 0.06em; }
+
+    /* Editorial card (사설) */
+    .editorial-card {
+      background: var(--surface2);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      padding: 16px;
+      cursor: pointer;
+    }
+    .editorial-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--purple);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .editorial-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .editorial-meta { font-size: 11px; color: var(--text3); }
+    .editorial-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+    .editorial-body.open { max-height: 500px; }
+    .editorial-body-inner {
+      padding-top: 12px;
+      border-top: 0.5px solid var(--border);
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--text2);
+    }
+
+    /* Loading / empty */
+    .state-box {
+      padding: 48px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      color: var(--text3);
+      font-size: 13px;
+    }
+    .spinner-ring {
+      width: 30px; height: 30px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    /* Bottom nav hint */
+    .bottom-hint {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 0px);
+      left: 0; right: 0;
+      padding: 10px 18px;
+      background: rgba(10,10,10,0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text3);
+    }
+    .bottom-date { color: var(--text2); font-weight: 600; }
+
+    /* Color utils */
+    .c-econ { background: rgba(77,166,255,0.12); color: var(--blue); }
+    .c-stock { background: rgba(77,217,172,0.12); color: var(--teal); }
+    .c-estate { background: rgba(255,179,71,0.12); color: var(--amber); }
+    .c-industry { background: rgba(180,138,255,0.12); color: var(--purple); }
+    .c-crypto { background: rgba(255,92,92,0.12); color: var(--red); }
+    .c-politics { background: rgba(255,179,71,0.12); color: var(--amber); }
+    .c-editorial { background: rgba(180,138,255,0.12); color: var(--purple); }
+
+    /* Install banner */
+    .install-banner {
+      margin: 14px 18px 0;
+      padding: 12px 14px;
+      background: var(--surface2);
+      border: 0.5px solid var(--accent);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text2);
+    }
+    .install-banner.hidden { display: none; }
+    .install-icon { font-size: 18px; flex-shrink: 0; }
+    .install-banner button {
+      margin-left: auto;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .install-close {
+      color: var(--text3) !important;
+      background: none !important;
+      font-size: 16px !important;
+      padding: 4px 6px !important;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div>
+      <div style="display:flex;align-items:center;gap:7px;">
+        <div class="logo-dot"></div>
+        <span class="logo-text">머니뉴스</span>
+      </div>
+      <div class="logo-sub">돈 흐름을 읽는 하루 한 번</div>
+    </div>
+  </div>
+  <button class="refresh-btn" id="refreshBtn" onclick="loadNews()" aria-label="새로고침">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+  </button>
+</div>
+
+<div class="install-banner hidden" id="installBanner">
+  <span class="install-icon">📲</span>
+  <span>홈 화면에 추가하면 매일 빠르게 확인할 수 있어요</span>
+  <button onclick="installApp()">추가</button>
+  <button class="install-close" onclick="dismissInstall()">✕</button>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" id="tab-kr" onclick="switchTab('kr')">🇰🇷 한국</button>
+  <button class="tab-btn" id="tab-us" onclick="switchTab('us')">🇺🇸 미국</button>
+</div>
+
+<div id="news-area"></div>
+
+<div class="bottom-hint">
+  <span>📅</span>
+  <span class="bottom-date" id="date-display"></span>
+  <span style="margin-left:8px; color:var(--text3);">카드 탭하면 요약 보기</span>
+</div>
+
+<script>
+const SECTIONS_KR = [
+  { key:'economy',   label:'거시경제',      icon:'🏦', pill:'c-econ'     },
+  { key:'stock',     label:'주식 / 증시',   icon:'📈', pill:'c-stock'    },
+  { key:'politics',  label:'정치 / 외교',   icon:'🌐', pill:'c-politics' },
+  { key:'industry',  label:'산업 / 기업',   icon:'🏗',  pill:'c-industry' },
+  { key:'realestate',label:'부동산',         icon:'🏠', pill:'c-estate'   },
+  { key:'editorial', label:'사설',           icon:'✍️', pill:'c-editorial'},
+];
+const SECTIONS_US = [
+  { key:'economy',   label:'Macro Economy', icon:'🏦', pill:'c-econ'     },
+  { key:'stock',     label:'Markets',        icon:'📈', pill:'c-stock'    },
+  { key:'politics',  label:'Politics / Geo', icon:'🌐', pill:'c-politics' },
+  { key:'industry',  label:'Industry / Tech',icon:'🏗',  pill:'c-industry' },
+  { key:'realestate',label:'Real Estate',    icon:'🏠', pill:'c-estate'   },
+  { key:'editorial', label:'Editorial',      icon:'✍️', pill:'c-editorial'},
+];
+
+let currentTab = 'kr';
+let cache = { kr: null, us: null };
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('installDismissed')) {
+    document.getElementById('installBanner').classList.remove('hidden');
+  }
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      document.getElementById('installBanner').classList.add('hidden');
+      deferredPrompt = null;
+    });
+  }
+}
+function dismissInstall() {
+  localStorage.setItem('installDismissed', '1');
+  document.getElementById('installBanner').classList.add('hidden');
+}
+
+function setDate() {
+  const d = new Date();
+  document.getElementById('date-display').textContent = d.toLocaleDateString('ko-KR', {
+    month:'long', day:'numeric', weekday:'short'
+  });
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-kr').classList.toggle('active', tab === 'kr');
+  document.getElementById('tab-us').classList.toggle('active', tab === 'us');
+  if (cache[tab]) {
+    render(cache[tab], tab);
+  } else {
+    loadNews();
+  }
+}
+
+function toggleCard(id) {
+  const el = document.getElementById('exp-' + id);
+  if (!el) return;
+  el.classList.toggle('open');
+}
+function toggleEditorial(id) {
+  const el = document.getElementById('ed-' + id);
+  if (!el) return;
+  el.classList.toggle('open');
+}
+
+function render(data, tab) {
+  const sections = tab === 'kr' ? SECTIONS_KR : SECTIONS_US;
+  let html = '';
+  sections.forEach(sec => {
+    const items = data[sec.key];
+    if (!items || items.length === 0) return;
+
+    html += `<div class="section">
+      <div class="section-header">
+        <span class="section-icon">${sec.icon}</span>
+        <span class="section-title">${sec.label}</span>
+        <div class="section-line"></div>
+      </div>`;
+
+    if (sec.key === 'editorial') {
+      items.forEach((item, i) => {
+        const id = sec.key + '_' + i;
+        html += `
+          <div class="editorial-card" onclick="toggleEditorial('${id}')">
+            <div class="editorial-eyebrow">사설 · Opinion</div>
+            <div class="editorial-title">${item.title}</div>
+            <div class="editorial-meta">${item.source} · ${item.time}</div>
+            <div class="editorial-body" id="ed-${id}">
+              <div class="editorial-body-inner">${item.summary}</div>
+            </div>
+          </div>`;
+      });
+    } else {
+      items.forEach((item, i) => {
+        const id = sec.key + '_' + i;
+        const badge = item.hot
+          ? `<span class="hot-badge badge-hot">HOT</span>`
+          : `<span class="hot-badge badge-watch">주목</span>`;
+        html += `
+          <div class="card">
+            <div class="card-main" onclick="toggleCard('${id}')">
+              <div class="card-row1">
+                <span class="card-title">${item.title}</span>
+                ${badge}
+              </div>
+              <div class="card-meta">
+                <span class="cat-pill ${sec.pill}">${sec.label}</span>
+                <div class="meta-dot"></div>
+                <span>${item.source}</span>
+                <div class="meta-dot"></div>
+                <span>${item.time}</span>
+              </div>
+            </div>
+            <div class="card-expand" id="exp-${id}">
+              <div class="card-expand-inner">
+                <div class="expand-summary">${item.summary}</div>
+                ${item.impact ? `<div class="expand-impact"><div class="expand-impact-label">💡 투자 포인트</div>${item.impact}</div>` : ''}
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+    html += `</div>`;
+  });
+  document.getElementById('news-area').innerHTML = html || `<div class="state-box">뉴스를 불러오지 못했어요</div>`;
+}
+
+async function loadNews() {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spinning');
+  document.getElementById('news-area').innerHTML = `<div class="state-box"><div class="spinner-ring"></div><span>AI가 오늘의 뉴스를 분석 중...</span></div>`;
+
+  const today = new Date().toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric' });
+
+  const KR_PROMPT = `오늘(${today}) 기준 한국 핵심 뉴스를 아래 JSON 형식으로 반환해. 각 섹션 뉴스 2개. 투자자·소상공인에게 돈 흐름 파악에 도움 되는 뉴스 위주. 정치·외교도 돈 흐름과 연결해서 선택. editorial(사설)은 주요 경제지·종합지 사설 시각 2개. 반드시 raw JSON만, 마크다운 불필요.
+
+형식:
+{"economy":[{"title":"...","source":"언론사","time":"N시간 전","hot":true,"summary":"3~4문장","impact":"투자 포인트 1문장"},...],"stock":[...],"politics":[{"title":"...","source":"...","time":"...","hot":false,"summary":"...정치·외교가 시장/경제에 미치는 영향 포함","impact":"..."}],"industry":[...],"realestate":[...],"editorial":[{"title":"사설 제목","source":"언론사","time":"오늘","summary":"사설 핵심 논지 4~5문장"},...]}`;
+
+  const US_PROMPT = `Today is ${today}. Return today's key US news as raw JSON only, no markdown. 2 items per section. Focus on news that helps investors and entrepreneurs read money flows. Politics/geopolitics should be chosen for their market impact. Editorial = 2 major US newspaper editorials (WSJ, NYT, FT etc).
+
+Format:
+{"economy":[{"title":"...","source":"outlet","time":"Xh ago","hot":true,"summary":"3-4 sentences","impact":"one-line investment takeaway"},...],"stock":[...],"politics":[{"title":"...","source":"...","time":"...","hot":false,"summary":"...include market/economic implications","impact":"..."}],"industry":[...],"realestate":[...],"editorial":[{"title":"editorial headline","source":"outlet","time":"today","summary":"4-5 sentence summary of the argument"},...]}`;
+
+  const prompt = currentTab === 'kr' ? KR_PROMPT : US_PROMPT;
+
+  try {
+    const res = await fetch('https://jwbvgaxeniozmtyigfcr.supabase.co/functions/v1/news-proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+    const parsed = await res.json();
+    if (!parsed || typeof parsed !== 'object') throw new Error('응답 오류');
+    cache[currentTab] = parsed;
+    render(parsed, currentTab);
+  } catch(e) {
+    document.getElementById('news-area').innerHTML = `<div class="state-box">⚠️ 뉴스를 불러오지 못했어요<br><small style="margin-top:4px;display:block">${e.message}</small></div>`;
+  } finally {
+    btn.classList.remove('spinning');
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+
+setDate();
+loadNews();
+</script>
+</body>
+</html>

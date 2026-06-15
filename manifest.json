@@ -1,0 +1,17 @@
+{
+  "name": "머니뉴스 — 돈 흐름을 읽는 하루 한 번",
+  "short_name": "머니뉴스",
+  "description": "매일 한국·미국 핵심 뉴스. 경제, 시장, 정치, 사설.",
+  "start_url": "/moneynews/",
+  "scope": "/moneynews/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "categories": ["news", "finance"],
+  "lang": "ko"
+}
